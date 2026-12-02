@@ -1,6 +1,8 @@
 # usnmon — USN Journal Monitor
 
-**Continuous NTFS USN-journal recorder for Windows forensic monitoring.**
+**Installs and runs as a Windows service. Continuously records USN-journal
+activity from every local NTFS volume to a dedicated `FileSystem` event
+channel, and rotates that channel into timestamped, hashed archives.**
 Maintained by YASDC · License: [PolyForm Noncommercial 1.0.0](LICENSE)
 
 > **Supersedes [`usn_monitor.py`](old_srcs/).** The original directory-targeted
@@ -31,7 +33,7 @@ tools. The only writes it deliberately suppresses are its **own** (the live even
 and its config file) to avoid a feedback loop — everything else, including its own
 archives and state files, is captured, because tampering with those is forensic signal.
 
-## Features (v0.0.7)
+## Features (v0.0.9)
 
 - **Continuous multi-volume capture** from the USN journal. On first run for a volume
   it reads the retained journal once (history capture), then advances live; on restart
@@ -223,12 +225,10 @@ Rust `evtx` reader:
 
 ## Status
 
-v0.0.8a — current shipping engine. Builds on v0.0.7's calendar-month rotation,
+v0.0.9 — current shipping engine. Builds on v0.0.8a's calendar-month rotation,
 legal-retention, and configurable start-type with: unified time-period parser
 (`s`/`m`/`h`/`d`/`w`/`t`/`M`/`y`), `rotation_anchor` state machine driving the
 ramp-in → clean-cycle rotation rule, 4-case restart detection (clean / clock
-anomaly → 926 / size-cap mid-window / cross-boundary gap → 925), and a
-dead-code/consolidation cleanup pass (-72 net lines across the a/b/c series).
-EID 106 (V4 range-change) is **reserved** (not emitted). Companion analyzer
-tools `usn_stats.py` v0.2.0 and `usn_drill.py` v0.0.1 ship in the same release.
-Planned for v0.0.8b: service-stop hang fix + `status` subcommand.
+anomaly → 926 / size-cap mid-window / cross-boundary gap → 925). EID 106 (V4
+range-change) is **reserved** (not emitted). Companion analyzer tools
+`usn_stats.py` v0.2.0 and `usn_drill.py` v0.0.1 ship in the same release.
